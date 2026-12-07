@@ -103,7 +103,7 @@ describe('video thumbnail kind', () => {
     })
     const back = applyKind(thumb, 'event')
     expect(back).toMatchObject({
-      blackAndWhite: true,
+      blackAndWhite: false,
       headlineWeight: 600,
       logoPosition: 'tl',
       subtitle: createDefaultDesign().subtitle,

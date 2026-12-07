@@ -441,7 +441,7 @@ export const createDefaultDesign = (): DesignState => ({
   details: '',
   episode: '',
   speakers: [firstSpeaker()],
-  blackAndWhite: true,
+  blackAndWhite: false,
   photosInFront: true,
   snap: true,
   wideLayout: 'side',
@@ -542,7 +542,6 @@ export function applyKind(d: DesignState, kind: DesignKind): DesignState {
   if (d.kind === 'thumbnail') {
     next = {
       ...next,
-      blackAndWhite: true,
       logoPosition: 'tl',
       backing: next.backing === THUMB_BACKING ? 0 : next.backing,
     }

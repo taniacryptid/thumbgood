@@ -1,0 +1,146 @@
+/**
+ * The brand kits: the starter kit, the signed-in user's saved kits, and the
+ * one in use. Switching kits loads its fonts and logo, then applies it to
+ * every renderer at once (applyBrand).
+ */
+
+import * as React from 'react'
+import { toast } from 'sonner'
+import { APP } from '@/app.config'
+import { STARTER_KIT } from '@/brand.config'
+import { prepareBrand } from '@/lib/brand/apply'
+import { STARTER_ID, parseBrandKit, type BrandKit } from '@/lib/brand/kit'
+import { applyBrand, getBrand } from '@/lib/template/brand'
+import { createKit, deleteKit, listKits, updateKit, uploadPending } from './api'
+
+const KEY = `${APP.storagePrefix}:brand:v1`
+
+/** Kits that aren't saved yet (new, or edited while signed out). */
+export const DRAFT_ID = 'draft'
+
+export const isSaved = (kit: BrandKit) =>
+  kit.id !== STARTER_ID && kit.id !== DRAFT_ID
+
+function remember(kit: BrandKit) {
+  try {
+    if (isSaved(kit)) localStorage.setItem(KEY, JSON.stringify(kit))
+    else localStorage.removeItem(KEY)
+  } catch {
+    // Storage can be full or disabled; the kit just isn't remembered.
+  }
+}
+
+function recall(): BrandKit | null {
+  try {
+    const raw = localStorage.getItem(KEY)
+    return raw ? parseBrandKit(JSON.parse(raw), STARTER_KIT) : null
+  } catch {
+    return null
+  }
+}
+
+export function useBrandKits(
+  signedIn: boolean,
+  authReady: boolean,
+  /**
+   * Called after the active kit changes, with the kit it replaced and the
+   * kit to recolor the design to (the same kit when it shouldn't change).
+   */
+  onSwitch: (from: BrandKit, to: BrandKit) => void,
+) {
+  const [kits, setKits] = React.useState<BrandKit[]>([])
+  const [active, setActive] = React.useState<BrandKit>(STARTER_KIT)
+  const [saving, setSaving] = React.useState(false)
+  const onSwitchRef = React.useRef(onSwitch)
+  React.useEffect(() => {
+    onSwitchRef.current = onSwitch
+  })
+  // Only the latest switch applies, however long each one takes to load.
+  const seq = React.useRef(0)
+
+  /**
+   * Makes `kit` the brand in use. With `recolor`, the open design's gradient
+   * moves to the new palette's colors (off when the design already uses the
+   * kit, as when restoring or opening a template).
+   */
+  const switchTo = React.useCallback(async (kit: BrandKit, recolor = true) => {
+    const n = ++seq.current
+    await prepareBrand(kit)
+    if (n !== seq.current) return
+    const from = getBrand()
+    applyBrand(kit)
+    setActive(kit)
+    remember(kit)
+    onSwitchRef.current(from, recolor ? kit : from)
+  }, [])
+
+  // The kit in use last time, straight away, before the server answers.
+  React.useEffect(() => {
+    const kit = recall()
+    if (kit) void switchTo(kit, false)
+  }, [switchTo])
+
+  // Signed in: fetch the saved kits. Signed out: back to the starter.
+  React.useEffect(() => {
+    if (!authReady) return
+    if (!signedIn) {
+      if (isSaved(getBrand())) void switchTo(STARTER_KIT)
+      return
+    }
+    let cancelled = false
+    listKits()
+      .then((list) => {
+        if (cancelled) return
+        const parsed = list.map((k) => parseBrandKit(k, STARTER_KIT))
+        setKits(parsed)
+        const current = getBrand()
+        const fresh = parsed.find((k) => k.id === current.id)
+        if (fresh) void switchTo(fresh)
+        else if (isSaved(current)) void switchTo(STARTER_KIT)
+      })
+      .catch((err: unknown) =>
+        toast.error(err instanceof Error ? err.message : String(err)),
+      )
+    return () => {
+      cancelled = true
+    }
+  }, [signedIn, authReady, switchTo])
+
+  /** Uploads any new images, saves the kit and keeps using it. */
+  const save = async (kit: BrandKit) => {
+    setSaving(true)
+    try {
+      const uploaded = await uploadPending(kit)
+      const exists = kits.some((k) => k.id === kit.id)
+      const saved = parseBrandKit(
+        exists ? await updateKit(uploaded) : await createKit(uploaded),
+        STARTER_KIT,
+      )
+      setKits((list) =>
+        exists
+          ? list.map((k) => (k.id === saved.id ? saved : k))
+          : [saved, ...list],
+      )
+      await switchTo(saved)
+      return saved
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const remove = async (id: string) => {
+    await deleteKit(id)
+    setKits((list) => list.filter((k) => k.id !== id))
+    if (getBrand().id === id) await switchTo(STARTER_KIT)
+  }
+
+  return {
+    // Saved kits belong to the account, so signed out there are none.
+    kits: signedIn ? kits : [],
+    active,
+    use: switchTo,
+    save,
+    remove,
+    saving,
+  }
+}

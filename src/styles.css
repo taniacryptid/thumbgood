@@ -1,0 +1,261 @@
+@import 'tailwindcss' source('../');
+
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Brand fonts. Keep the family names in step with brand.config.ts. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/Archivo-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/Archivo-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Franklin';
+  src: url('/fonts/LibreFranklin-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  @apply m-0;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+.font-mono {
+  font-family: var(--font-mono-brand);
+}
+
+.eyebrow {
+  font-family: var(--font-mono-brand);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Range input styled to the brand */
+input[type='range'].brand-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+}
+input[type='range'].brand-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+}
+input[type='range'].brand-range::-moz-range-track {
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+}
+input[type='range'].brand-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--foreground);
+  margin-top: -6px;
+  border: 0;
+}
+input[type='range'].brand-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--foreground);
+  border: 0;
+}
+input[type='range'].brand-range:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Transparent-image backdrop for photo thumbnails */
+.checker {
+  background-color: #0a0d1a;
+  background-image:
+    linear-gradient(45deg, #141a30 25%, transparent 25%),
+    linear-gradient(-45deg, #141a30 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #141a30 75%),
+    linear-gradient(-45deg, transparent 75%, #141a30 75%);
+  background-size: 12px 12px;
+  background-position:
+    0 0,
+    0 6px,
+    6px -6px,
+    -6px 0;
+}
+
+:root {
+  /* The editor's own (dark) UI. The artwork's colors are in brand.config.ts. */
+  --font-body:
+    'Inter', 'Helvetica Neue', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: var(--font-mono-brand);
+  --font-mono-brand:
+    'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+  --content-width: 72rem;
+  --reading-width: 42rem;
+  color-scheme: dark;
+  /* Primitives */
+  --ui-on-accent: #ffffff;
+  --ui-accent: #e3162b;
+  --ui-accent-tint: #ff6b7a;
+  --ui-grey-100: #e6e9f2;
+  --ui-grey-400: #9aa3bd;
+  --ui-grey-700: #4f5877;
+  --ui-grey-800: #2c3452;
+  --ui-grey-850: #1f2640;
+  --ui-grey-900: #141a30;
+  --ui-grey-950: #0a0d1a;
+  /* Grey surfaces with an accent color */
+  --background: var(--ui-grey-950);
+  --foreground: var(--ui-grey-100);
+  --card: var(--ui-grey-900);
+  --card-foreground: var(--ui-grey-100);
+  --popover: var(--ui-grey-850);
+  --popover-foreground: var(--ui-grey-100);
+  --primary: var(--ui-accent);
+  --primary-foreground: var(--ui-on-accent);
+  --secondary: var(--ui-grey-800);
+  --secondary-foreground: var(--ui-grey-100);
+  --muted: var(--ui-grey-800);
+  --muted-foreground: var(--ui-grey-400);
+  --accent: var(--ui-grey-800);
+  --accent-foreground: var(--ui-grey-100);
+  --destructive: #e45d49;
+  --warning: #ffc94d;
+  --success: #22c55e;
+  --destructive-foreground: var(--ui-on-accent);
+  --border: var(--ui-grey-800);
+  --input: var(--ui-grey-800);
+  --ring: var(--ui-accent);
+  --chart-1: #e3162b;
+  --chart-2: #6ea8ff;
+  --chart-3: #d42a83;
+  --chart-4: #ffc94d;
+  --chart-5: #2747c9;
+  /* radius-xs */
+  --radius: 0.625rem;
+  --sidebar: var(--ui-grey-900);
+  --sidebar-foreground: var(--ui-grey-100);
+  --sidebar-primary: var(--ui-accent);
+  --sidebar-primary-foreground: var(--ui-on-accent);
+  --sidebar-accent: var(--ui-grey-800);
+  --sidebar-accent-foreground: var(--ui-grey-100);
+  --sidebar-border: var(--ui-grey-800);
+  --sidebar-ring: var(--ui-accent);
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --container-content: var(--content-width);
+  --container-reading: var(--reading-width);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

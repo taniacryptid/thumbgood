@@ -89,7 +89,7 @@ export interface BrandText {
 }
 
 export interface BrandKit {
-  /** 'starter' for the built-in kit, otherwise the database ID. */
+  /** An EXAMPLE_IDS entry for the built-in kits, otherwise the database ID. */
   id: string
   name: string
   palette: Record<PaletteKey, string>
@@ -99,13 +99,66 @@ export interface BrandKit {
   logo: { mark: LogoArt; full: LogoArt; wordmark: LogoArt }
   /** The logo's "black": pure black by default, not the text's dark. */
   logoBlack: string
+  /**
+   * Which background presets the kit gets: dark (Dark and Deep, with light
+   * text), light (Light and Soft light, with dark text) or neon (Dark with
+   * the bright accents in hard bands, synth sunsets and glows).
+   */
+  ground: Ground
   text: BrandText
   people: BrandPerson[]
   /** The person new designs start with, if any. */
   hostId: string | null
 }
 
+export type Ground = 'dark' | 'light' | 'neon'
+export const GROUNDS: Ground[] = ['dark', 'light', 'neon']
+
+/**
+ * The colors a kit actually uses, by background set: the text and box
+ * colors every layout draws with, plus the ones its background presets are
+ * built from. Every place that shows a kit's colors (the kit list, the kit
+ * editor, the gradient and ring pickers) shows only these, so a kit is never
+ * more than 9 colors. The other palette slots are kept for older saved kits
+ * and designs but aren't shown.
+ */
+export const KIT_COLORS: Record<Ground, PaletteKey[]> = {
+  dark: ['black', 'ink', 'white', 'mist', 'red', 'teal', 'cobalt'],
+  // Light kits use one dark (ink is drawn rarely on light grounds).
+  light: [
+    'black',
+    'white',
+    'mist',
+    'red',
+    'lilac',
+    'orange',
+    'gold',
+    'lime',
+    'sky',
+  ],
+  // Arcade's Soft light is the same color as its Light, so it isn't listed.
+  neon: [
+    'black',
+    'ink',
+    'white',
+    'red',
+    'purple',
+    'gold',
+    'turquoise',
+    'lime',
+    'lilac',
+  ],
+}
+
+export const kitColors = (kit: { ground: Ground }): PaletteKey[] =>
+  KIT_COLORS[kit.ground] ?? KIT_COLORS.dark
+
 export const STARTER_ID = 'starter'
+
+/** The built-in example kits: the starter (Midnight), Paper and Arcade. */
+export const EXAMPLE_IDS = [STARTER_ID, 'example-paper', 'example-arcade']
+
+export const isExample = (kit: { id: string }) => EXAMPLE_IDS.includes(kit.id)
 
 const str = (v: unknown, d: string, max = 120) =>
   typeof v === 'string' ? v.slice(0, max) : d
@@ -210,6 +263,9 @@ export function parseBrandKit(raw: unknown, base: BrandKit): BrandKit {
       wordmark: parseArt(logo.wordmark, base.logo.wordmark),
     },
     logoBlack: hex(r.logoBlack, base.logoBlack),
+    ground: GROUNDS.includes(r.ground as Ground)
+      ? (r.ground as Ground)
+      : base.ground,
     text: Object.fromEntries(
       (Object.keys(base.text) as (keyof BrandText)[]).map((k) => [
         k,

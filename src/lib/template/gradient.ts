@@ -14,6 +14,7 @@ import {
   PALETTE as P,
   PALETTE_NAMES,
   TEXT_DARK,
+  getBrand,
   onBrandChange,
   type PaletteColor,
 } from './brand'
@@ -39,11 +40,30 @@ export interface GradientSpec {
   seed: number
   points: [[number, number], [number, number]]
   radii: [number, number]
+  /**
+   * Cassette-tape stripes drawn over the gradient, in the kit's bright
+   * colors: 0 none, 1 a diagonal bundle from the bottom-right corner, 2 a
+   * band along the bottom edge, 3 a strip down the right edge.
+   */
+  tape: number
+  /** Tilt added to the stripes' usual angle, in degrees (−45 to 45). */
+  tapeAngle: number
+  /** Stripe thickness, as a multiple of the usual (0.4 to 2). */
+  tapeSize: number
+  /** Slides the stripes across their direction: 0.5 is the usual spot. */
+  tapeAt: number
 }
 
-const base = (): GradientSpec => ({
+export const TAPE_STYLES = [
+  { value: 0, label: 'None' },
+  { value: 1, label: 'Corner' },
+  { value: 2, label: 'Bottom' },
+  { value: 3, label: 'Side' },
+] as const
+
+const base = (pal: Record<PaletteColor, string> = P): GradientSpec => ({
   mode: 'linear',
-  colors: [P.black, P.black, P.black],
+  colors: [pal.black, pal.black, pal.black],
   stops: [0, 0.5, 1],
   angle: 0,
   center: [0.5, 0.5],
@@ -62,6 +82,10 @@ const base = (): GradientSpec => ({
     [0.8, 0.7],
   ],
   radii: [0.4, 0.4],
+  tape: 0,
+  tapeAngle: 0,
+  tapeSize: 1,
+  tapeAt: 0.5,
 })
 
 /**
@@ -71,22 +95,169 @@ const base = (): GradientSpec => ({
  */
 const HARD: Partial<GradientSpec> = { warp: 0, grain: 0.03, motion: 0.4 }
 
-const flat = (c: PaletteColor): Partial<GradientSpec> => ({
-  ...HARD,
-  mode: 'linear',
-  colors: [P[c], P[c], P[c]],
-  stops: [0, 0.5, 1],
-  motion: 0,
-})
-
 const edge = (at: number): [number, number, number] => [at, at, at]
 
 /**
  * Seven presets, kept simple: mostly the dark and deep slots so light text
- * and the accent headline stand out. They're built from the active palette's
- * slots, so every brand kit gets its own versions.
+ * and the accent headline stand out. They're built from a palette's slots,
+ * so every brand kit gets its own versions. Kits with a light ground get
+ * the light set below instead.
  */
-const presetParts = (): Partial<GradientSpec>[] => [
+const presetParts = (
+  P: Record<PaletteColor, string>,
+  ground: 'dark' | 'light' | 'neon',
+): Partial<GradientSpec>[] => {
+  const flat = (c: PaletteColor): Partial<GradientSpec> => ({
+    ...HARD,
+    mode: 'linear',
+    colors: [P[c], P[c], P[c]],
+    stops: [0, 0.5, 1],
+    motion: 0,
+  })
+  return ground === 'light'
+    ? lightParts(P, flat)
+    : ground === 'neon'
+      ? neonParts(P, flat)
+      : darkParts(P, flat)
+}
+
+/**
+ * The light set, in the same order as the dark one (so switching between a
+ * dark and a light kit keeps the same preset): paper-colored grounds with
+ * dark text and the accent headline.
+ */
+const lightParts = (
+  P: Record<PaletteColor, string>,
+  flat: (c: PaletteColor) => Partial<GradientSpec>,
+): Partial<GradientSpec>[] => [
+  // 1 (the default): cream paper, warmer toward kraft at the edges, with
+  // a diagonal bundle of tape stripes out of the bottom-right corner.
+  {
+    mode: 'radial',
+    colors: [P.white, P.white, P.mist],
+    stops: [0, 0.55, 1.25],
+    center: [0.4, 0.4],
+    sizeX: 0.9,
+    sizeY: 0.9,
+    warp: 0.03,
+    grain: 0.05,
+    motion: 0.2,
+    tape: 1,
+  },
+  // 2: flat cream with a tape band along the bottom edge, like a label.
+  { ...flat('white'), tape: 2 },
+  // 3: flat kraft with a tape strip down the right edge.
+  { ...flat('mist'), tape: 3 },
+  // 4: cream aging into kraft, plain.
+  {
+    mode: 'linear',
+    colors: [P.white, P.white, P.mist],
+    stops: [0, 0.45, 1],
+    angle: 20,
+    warp: 0.05,
+    grain: 0.05,
+    motion: 0.2,
+  },
+  // 5: cream with a hard stamp-red band, tilted like a cassette label.
+  {
+    ...HARD,
+    mode: 'linear',
+    colors: [P.white, P.white, P.red],
+    stops: edge(0.86),
+    angle: 8,
+    grain: 0.04,
+  },
+  // 6: a flat sunset-orange sleeve, for brown text.
+  flat('orange'),
+  // 7: kraft paper with sakura-pink and mustard petal blobs in the corners.
+  {
+    mode: 'mesh',
+    colors: [P.mist, P.lilac, P.gold],
+    points: [
+      [0.9, 0.88],
+      [0.04, 0.06],
+    ],
+    radii: [0.2, 0.16],
+    warp: 0.03,
+    grain: 0.05,
+    motion: 0.2,
+  },
+]
+
+/**
+ * The neon set, in the same order again: a night-black screen lit by the
+ * bright accents, like an arcade cabinet. Neon kits also draw every
+ * background 8-bit (see pixelate).
+ */
+const neonParts = (
+  P: Record<PaletteColor, string>,
+  flat: (c: PaletteColor) => Partial<GradientSpec>,
+): Partial<GradientSpec>[] => [
+  // 1 (the default): a synth sunset, black into grape and hot pink at the
+  // horizon.
+  {
+    mode: 'linear',
+    colors: [P.black, P.purple, P.lilac],
+    stops: [0.25, 0.78, 1.08],
+    angle: 180,
+    grain: 0.16,
+  },
+  // 2: night black with a tilted hard accent stripe along the bottom.
+  {
+    ...HARD,
+    mode: 'linear',
+    colors: [P.black, P.black, P.red],
+    stops: edge(0.9),
+    angle: 10,
+    grain: 0.08,
+  },
+  // 3: black with a mustard band tilted the other way.
+  {
+    ...HARD,
+    mode: 'linear',
+    colors: [P.black, P.black, P.gold],
+    stops: edge(0.84),
+    angle: 348,
+    grain: 0.08,
+  },
+  // 4: black, lit by a red glow and a teal glow, like the site's channels.
+  {
+    mode: 'mesh',
+    colors: [P.black, P.red, P.turquoise],
+    points: [
+      [0.82, 0.7],
+      [0.1, 0.05],
+    ],
+    radii: [0.34, 0.3],
+    grain: 0.16,
+  },
+  // 5: teal into power-up green waves over black, like a screen saver.
+  {
+    mode: 'wave',
+    colors: [P.black, P.turquoise, P.lime],
+    stops: [0.2, 0.62, 1],
+    amp: 0.06,
+    freq: 4,
+    grain: 0.14,
+  },
+  // 6: flat cabinet black.
+  flat('ink'),
+  // 7: a power-up green glow on black.
+  {
+    mode: 'radial',
+    colors: [P.lime, P.ink, P.black],
+    stops: [0.02, 0.5, 1.1],
+    center: [0.72, 0.4],
+    sizeX: 0.7,
+    sizeY: 0.7,
+    grain: 0.16,
+  },
+]
+
+const darkParts = (
+  P: Record<PaletteColor, string>,
+  flat: (c: PaletteColor) => Partial<GradientSpec>,
+): Partial<GradientSpec>[] => [
   // 1: night black with a red glow behind the speakers, navy below.
   {
     mode: 'mesh',
@@ -100,19 +271,20 @@ const presetParts = (): Partial<GradientSpec>[] => [
   // 2–3: flat night black and flat midnight navy.
   flat('black'),
   flat('ink'),
-  // 4: night black fading down into deep blue.
+  // 4: night black fading diagonally into deep blue.
   {
     mode: 'linear',
     colors: [P.black, P.ink, P.teal],
-    stops: [0.15, 0.55, 1],
-    angle: 180,
+    stops: [0.12, 0.5, 1.05],
+    angle: 160,
   },
-  // 5: midnight navy with a hard poster red band along the bottom.
+  // 5: midnight navy with a hard poster red band along the bottom, tilted.
   {
     ...HARD,
     mode: 'linear',
     colors: [P.ink, P.ink, P.red],
-    stops: edge(0.86),
+    stops: edge(0.87),
+    angle: 6,
   },
   // 6: flat poster red, for white text.
   flat('red'),
@@ -126,6 +298,17 @@ const presetParts = (): Partial<GradientSpec>[] => [
     sizeY: 0.8,
   },
 ]
+
+/** The presets a kit gets, with every setting filled in. */
+export const presetsFor = (kit: {
+  palette: Record<PaletteColor, string>
+  ground: 'dark' | 'light' | 'neon'
+}): GradientSpec[] =>
+  presetParts(kit.palette, kit.ground).map((p, i) => ({
+    ...base(kit.palette),
+    ...p,
+    seed: 3 + i * 1.7,
+  }))
 
 /** The brand gradient presets, numbered from 1 in the picker. */
 export let GRADIENT_PRESETS: GradientSpec[] = []
@@ -400,6 +583,10 @@ export function sanitizeSpec(
       pair(points[1], -0.5, 1.5, base.points[1]),
     ],
     radii: pair(o.radii, 0.01, 2, base.radii),
+    tape: Math.round(num(o.tape, 0, 3, 0)),
+    tapeAngle: num(o.tapeAngle, -45, 45, 0),
+    tapeSize: num(o.tapeSize, 0.4, 2, 1),
+    tapeAt: num(o.tapeAt, 0, 1, 0.5),
   }
 }
 
@@ -739,6 +926,209 @@ function paintGradient(
     ctx.clearRect(0, 0, out.width, out.height)
     drawFallback(ctx, g, out.width, out.height, scrim)
   }
+  if (getBrand().ground === 'light') paperTexture(out)
+  if (g.tape) drawTape(out, g, scrim)
+  if (isPixelated()) pixelate(out)
+}
+
+/* ---------- Paper ---------- */
+
+const tiles = new Map<string, HTMLCanvasElement>()
+
+/** A repeating tile, drawn once per size. */
+function tile(
+  key: string,
+  size: number,
+  draw: (c: CanvasRenderingContext2D) => void,
+) {
+  let c = tiles.get(key)
+  if (!c) {
+    c = document.createElement('canvas')
+    c.width = c.height = size
+    draw(c.getContext('2d')!)
+    tiles.set(key, c)
+  }
+  return c
+}
+
+/**
+ * Printed-paper texture for light kits, like the Sakura Chroma template's:
+ * a fine halftone dot screen, soft fibers and mottling, and slightly darker
+ * aged edges. Kept faint (a few percent darker at most) so text stays
+ * readable; the contrast checks sample it too.
+ */
+function paperTexture(out: HTMLCanvasElement) {
+  const W = out.width
+  const H = out.height
+  const ctx = out.getContext('2d')!
+  const ink = P.black
+  const period = Math.max(3, Math.round(Math.min(W, H) / 260))
+  const dots = tile(`dots${period}${ink}`, period, (c) => {
+    c.fillStyle = ink
+    c.beginPath()
+    c.arc(period / 2, period / 2, period * 0.22, 0, Math.PI * 2)
+    c.fill()
+  })
+  const fiberSize = 256
+  const fibers = tile('fibers', fiberSize, (c) => {
+    const img = c.createImageData(fiberSize, fiberSize)
+    let seed = 7
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = rnd()
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 60
+      img.data[i + 3] = v > 0.985 ? 70 : v * 26
+    }
+    c.putImageData(img, 0, 0)
+    c.strokeStyle = 'rgba(60,40,20,0.18)'
+    c.lineWidth = 0.6
+    for (let i = 0; i < 40; i++) {
+      const x = rnd() * fiberSize
+      const y = rnd() * fiberSize
+      const a = rnd() * Math.PI
+      const l = 6 + rnd() * 14
+      c.beginPath()
+      c.moveTo(x, y)
+      c.quadraticCurveTo(
+        x + Math.cos(a) * l * 0.5 + rnd() * 3,
+        y + Math.sin(a) * l * 0.5 + rnd() * 3,
+        x + Math.cos(a) * l,
+        y + Math.sin(a) * l,
+      )
+      c.stroke()
+    }
+  })
+  ctx.save()
+  ctx.globalCompositeOperation = 'multiply'
+  ctx.globalAlpha = 0.1
+  ctx.fillStyle = ctx.createPattern(dots, 'repeat')!
+  ctx.fillRect(0, 0, W, H)
+  ctx.globalAlpha = 0.55
+  const fp = ctx.createPattern(fibers, 'repeat')!
+  const k = Math.max(1, Math.min(W, H) / 700)
+  fp.setTransform(new DOMMatrix().scale(k))
+  ctx.fillStyle = fp
+  ctx.fillRect(0, 0, W, H)
+  // Aged edges: a warm darkening toward the border.
+  ctx.globalAlpha = 1
+  const m = Math.max(W, H)
+  const v = ctx.createRadialGradient(
+    W / 2,
+    H / 2,
+    m * 0.35,
+    W / 2,
+    H / 2,
+    m * 0.78,
+  )
+  v.addColorStop(0, 'rgba(150,105,45,0)')
+  v.addColorStop(1, 'rgba(150,105,45,0.16)')
+  ctx.fillStyle = v
+  ctx.fillRect(0, 0, W, H)
+  ctx.restore()
+}
+
+/** The stripe colors, as on a cassette label. */
+const tapeColors = () => [P.lilac, P.orange, P.gold, P.lime, P.sky]
+
+/**
+ * Cassette-tape stripes: five solid bars in a bundle. They keep out of the
+ * Backing area, so the text over it stays readable.
+ */
+function drawTape(
+  out: HTMLCanvasElement,
+  g: GradientSpec,
+  scrim: Scrim | null,
+) {
+  const W = out.width
+  const H = out.height
+  const ctx = out.getContext('2d')!
+  const s = Math.min(W, H)
+  const colors = tapeColors()
+  ctx.save()
+  if (scrim && scrim.a > 0) {
+    const [x0, y0, x1, y1] = scrim.rect
+    const m = 0.04 * s
+    ctx.beginPath()
+    ctx.rect(0, 0, W, H)
+    ctx.rect(
+      x0 * W - m,
+      y0 * H - m,
+      (x1 - x0) * W + m * 2,
+      (y1 - y0) * H + m * 2,
+    )
+    ctx.clip('evenodd')
+  }
+  // Each style: where the bundle sits, its usual angle, how far it's slid
+  // across its direction and its bar thickness (all at the sliders' middle).
+  const place =
+    g.tape === 1
+      ? { x: W * 0.86, y: H * 0.9, angle: -35, shift: -0.27, bar: 0.075 }
+      : g.tape === 2
+        ? { x: W / 2, y: 0, angle: 0, shift: 0, bar: 0.05 }
+        : { x: 0, y: H / 2, angle: 90, shift: 0, bar: 0.05 }
+  const bar = s * place.bar * g.tapeSize
+  if (g.tape === 2) place.y = H - bar * 2.5 - H * 0.035
+  if (g.tape === 3) place.x = W - bar * 2.5 - W * 0.04
+  ctx.translate(place.x, place.y)
+  ctx.rotate(((place.angle + g.tapeAngle) * Math.PI) / 180)
+  // Slide across the stripes, up to about a third of the short side.
+  ctx.translate(0, (place.shift + (g.tapeAt - 0.5) * 0.7) * s)
+  const len = (W + H) * 2
+  colors.forEach((c, i) => {
+    ctx.fillStyle = c
+    ctx.fillRect(-len / 2, (i - 2.5) * bar, len, bar)
+  })
+  ctx.restore()
+}
+
+/* ---------- 8-bit ---------- */
+
+/** Neon kits draw their backgrounds 8-bit: big pixels, ordered dither. */
+const isPixelated = () => getBrand().ground === 'neon'
+
+/** About this many big pixels across the short side, at any output size. */
+const PIXELS_SHORT_SIDE = 160
+/** Levels per color channel, as in the site's TV shader. */
+const LEVELS = 7
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+let pixelScratch: HTMLCanvasElement | null = null
+
+/**
+ * Redraws a canvas as low-resolution pixels with a 4×4 ordered dither to a
+ * small palette, like taniacryptid.netlify.app's dithered TV.
+ */
+function pixelate(out: HTMLCanvasElement) {
+  const W = out.width
+  const H = out.height
+  const block = Math.max(2, Math.round(Math.min(W, H) / PIXELS_SHORT_SIDE))
+  const w = Math.max(1, Math.round(W / block))
+  const h = Math.max(1, Math.round(H / block))
+  pixelScratch ??= document.createElement('canvas')
+  pixelScratch.width = w
+  pixelScratch.height = h
+  const s = pixelScratch.getContext('2d', { willReadFrequently: true })
+  if (!s) return
+  s.imageSmoothingEnabled = true
+  s.drawImage(out, 0, 0, w, h)
+  const img = s.getImageData(0, 0, w, h)
+  const d = img.data
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const b = BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5
+      const i = (y * w + x) * 4
+      for (let c = 0; c < 3; c++) {
+        const v = Math.floor((d[i + c] / 255) * LEVELS + 0.5 + b * 0.9) / LEVELS
+        d[i + c] = Math.round(Math.min(1, Math.max(0, v)) * 255)
+      }
+    }
+  }
+  s.putImageData(img, 0, 0)
+  const ctx = out.getContext('2d')!
+  ctx.imageSmoothingEnabled = false
+  ctx.clearRect(0, 0, W, H)
+  ctx.drawImage(pixelScratch, 0, 0, W, H)
+  ctx.imageSmoothingEnabled = true
 }
 
 /* ---------- Cache ---------- */
@@ -798,14 +1188,15 @@ export function getGradientCanvas(
   const H = Math.max(1, Math.round(h))
   if (live) {
     const r = getRenderer()
-    if (r) return drawWithGl(r, g, W, H, t, scrim)
+    if (r && !isPixelated() && !g.tape && getBrand().ground !== 'light')
+      return drawWithGl(r, g, W, H, t, scrim)
     liveFallback ??= document.createElement('canvas')
     liveFallback.width = W
     liveFallback.height = H
     paintGradient(liveFallback, g, t, scrim)
     return liveFallback
   }
-  const key = `${specKey(g)}|${W}x${H}|${t.toFixed(4)}|${scrimKey(scrim)}`
+  const key = `${specKey(g)}|${W}x${H}|${t.toFixed(4)}|${scrimKey(scrim)}|${getBrand().ground}`
   return lru(cache, key, CACHE_LIMIT, () => {
     const out = document.createElement('canvas')
     out.width = W
@@ -1016,11 +1407,7 @@ export function areaContrast(
 /* ---------- Following the brand ---------- */
 
 onBrandChange(() => {
-  GRADIENT_PRESETS = presetParts().map((p, i) => ({
-    ...base(),
-    ...p,
-    seed: 3 + i * 1.7,
-  }))
+  GRADIENT_PRESETS = presetsFor(getBrand())
   PALETTE_SWATCHES = (Object.keys(P) as PaletteColor[]).map((key) => ({
     key,
     hex: P[key],
@@ -1033,5 +1420,6 @@ onBrandChange(() => {
   L_DARK = relLum(TEXT_DARK)
   // Cached frames may hold the old dark color in their backing.
   cache.clear()
+  samples.clear()
   toneCache.clear()
 })

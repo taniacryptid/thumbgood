@@ -20,8 +20,8 @@ import {
   type LibraryFont,
 } from '@/lib/brand/fonts'
 import {
-  PALETTE_KEYS,
   PALETTE_ROLES,
+  kitColors,
   type BrandKit,
   type BrandText,
   type LogoArt,
@@ -29,7 +29,7 @@ import {
 } from '@/lib/brand/kit'
 import { logoFromFile } from '@/lib/brand/uploads'
 import { contrast, luminance } from '@/lib/template/brand'
-import { Section } from '@/components/generator/controls'
+import { Section, Segmented } from '@/components/generator/controls'
 
 const TEXT_FIELDS: { key: keyof BrandText; label: string }[] = [
   { key: 'eventTitle', label: 'Event label' },
@@ -241,8 +241,14 @@ export function BrandKitEditor({
   )
 
   const warnings = paletteWarnings(kit)
-  const extras = PALETTE_KEYS.filter(
-    (k) => !PALETTE_ROLES.some((r) => r.key === k),
+  // Only the colors this kit's layouts and backgrounds use (5 to 9).
+  const colors = kitColors(kit).map(
+    (key) =>
+      PALETTE_ROLES.find((r) => r.key === key) ?? {
+        key,
+        role: 'Background',
+        hint: 'Used in background presets',
+      },
   )
 
   return (
@@ -348,8 +354,34 @@ export function BrandKitEditor({
       </Section>
 
       <Section title="Colors">
+        <div className="space-y-1.5">
+          <Label className="text-[12px]">Backgrounds</Label>
+          <Segmented
+            label="Backgrounds"
+            value={kit.ground}
+            options={[
+              {
+                value: 'dark',
+                label: 'Dark',
+                title: 'Presets use Dark and Deep, with light text',
+              },
+              {
+                value: 'light',
+                label: 'Light',
+                title: 'Presets use Light and Soft light, with dark text',
+              },
+              {
+                value: 'neon',
+                label: '8-bit',
+                title:
+                  'Pixelated, dithered backgrounds lit by the bright accents: bands, glows and a sunset',
+              },
+            ]}
+            onChange={(ground) => set({ ground })}
+          />
+        </div>
         <div className="space-y-3">
-          {PALETTE_ROLES.map((r) => (
+          {colors.map((r) => (
             <ColorRow
               key={r.key}
               kit={kit}
@@ -367,21 +399,6 @@ export function BrandKitEditor({
             ))}
           </ul>
         ) : null}
-        <details className="rounded-lg border border-border">
-          <summary className="cursor-pointer px-3 py-2 text-[12px] text-muted-foreground hover:text-foreground">
-            {extras.length} more colors, for backgrounds and accents
-          </summary>
-          <div className="space-y-2.5 px-3 pt-1 pb-3">
-            {extras.map((k) => (
-              <ColorRow
-                key={k}
-                kit={kit}
-                k={k}
-                onChange={(hex, name) => setColor(k, hex, name)}
-              />
-            ))}
-          </div>
-        </details>
       </Section>
 
       <Section title="Fonts">

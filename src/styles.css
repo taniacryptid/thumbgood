@@ -132,12 +132,12 @@ input[type='range'].brand-range:focus-visible {
 
 /* Transparent-image backdrop for photo thumbnails */
 .checker {
-  background-color: #0a0d1a;
+  background-color: var(--checker-a);
   background-image:
-    linear-gradient(45deg, #141a30 25%, transparent 25%),
-    linear-gradient(-45deg, #141a30 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #141a30 75%),
-    linear-gradient(-45deg, transparent 75%, #141a30 75%);
+    linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
   background-size: 12px 12px;
   background-position:
     0 0,
@@ -147,7 +147,9 @@ input[type='range'].brand-range:focus-visible {
 }
 
 :root {
-  /* The editor's own (dark) UI. The artwork's colors are in brand.config.ts. */
+  /* The editor's own UI. The artwork's colors are in brand.config.ts.
+     These are the Midnight theme (the default, in between); Paper and Arcade
+     below override them. The theme is set in src/lib/ui/theme.ts. */
   --font-body:
     'Inter', 'Helvetica Neue', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: var(--font-mono-brand);
@@ -204,6 +206,237 @@ input[type='range'].brand-range:focus-visible {
   --sidebar-accent-foreground: var(--ui-grey-100);
   --sidebar-border: var(--ui-grey-800);
   --sidebar-ring: var(--ui-accent);
+  --checker-a: var(--ui-grey-950);
+  --checker-b: var(--ui-grey-900);
+}
+
+/* Paper: light, like old letter paper written to a giant lizard, in sepia
+   ink with a vermilion stamp for the accent. */
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --ui-on-accent: #fffaf0;
+  --ui-accent: #b3301e;
+  --paper-ink: #2b2016;
+  --paper-faded: #6a5536;
+  --paper-sheet: #f6ecd2;
+  --paper-desk: #eadcb8;
+  --paper-note: #fcf5e2;
+  --paper-fold: #e2d1a6;
+  --paper-edge: #cbb487;
+  --background: var(--paper-desk);
+  --foreground: var(--paper-ink);
+  --card: var(--paper-sheet);
+  --card-foreground: var(--paper-ink);
+  --popover: var(--paper-note);
+  --popover-foreground: var(--paper-ink);
+  --secondary: var(--paper-fold);
+  --secondary-foreground: var(--paper-ink);
+  --muted: var(--paper-fold);
+  --muted-foreground: var(--paper-faded);
+  --accent: var(--paper-fold);
+  --accent-foreground: var(--paper-ink);
+  --destructive: #a32a1a;
+  --warning: #855600;
+  --success: #2c6e35;
+  --border: var(--paper-edge);
+  --input: var(--paper-edge);
+  --chart-1: #b3301e;
+  --chart-2: #2f5d8a;
+  --chart-3: #8a2f63;
+  --chart-4: #9a6b00;
+  --chart-5: #2c6e35;
+  --sidebar: var(--paper-sheet);
+  --sidebar-foreground: var(--paper-ink);
+  --sidebar-accent: var(--paper-fold);
+  --sidebar-accent-foreground: var(--paper-ink);
+  --sidebar-border: var(--paper-edge);
+  --checker-a: #f3e9cf;
+  --checker-b: #e0d0a8;
+  /* Fibers and foxing, laid over the paper surfaces only (never the artwork). */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .14 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme='paper'] body,
+:root[data-theme='paper'] .bg-card,
+:root[data-theme='paper'] .bg-background,
+:root[data-theme='paper'] .bg-popover,
+:root[data-theme='paper'] .bg-sidebar {
+  background-image: var(--paper-grain);
+}
+:root[data-theme='paper'] body {
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgb(150 105 40 / 0.1), transparent 45%),
+    radial-gradient(
+      ellipse at 92% 96%,
+      rgb(150 105 40 / 0.12),
+      transparent 50%
+    ),
+    var(--paper-grain);
+  background-attachment: fixed;
+}
+
+/* Arcade: dark, matching taniacryptid.netlify.app: a night-black screen,
+   warm paper text, power-up green as the accent with a neon glow, Pixelify Sans headings with a hard drop shadow, glass panels,
+   faint CRT scanlines and the channel stripe across the top. */
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('https://cdn.jsdelivr.net/fontsource/fonts/pixelify-sans@latest/latin-600-normal.woff2')
+    format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('https://cdn.jsdelivr.net/fontsource/fonts/instrument-sans@latest/latin-400-normal.woff2')
+    format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('https://cdn.jsdelivr.net/fontsource/fonts/instrument-sans@latest/latin-600-normal.woff2')
+    format('woff2');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root[data-theme='arcade'] {
+  --font-body:
+    'Instrument Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-pixel: 'Pixelify Sans', var(--font-mono-brand);
+  --ui-on-accent: #04050b;
+  /* Power-up green, the site's CH 04. */
+  --ui-accent: #4dff5e;
+  --arcade-glow: 77 255 94;
+  --arcade-night: #04050b;
+  --arcade-panel: #0a0c18;
+  --arcade-glass: #10132a;
+  --arcade-raised: #181c36;
+  --arcade-line: #2a2f4d;
+  --arcade-paper: #fff6e5;
+  --arcade-muted: #a9b0cc;
+  --background: var(--arcade-night);
+  --foreground: var(--arcade-paper);
+  --card: var(--arcade-panel);
+  --card-foreground: var(--arcade-paper);
+  --popover: var(--arcade-glass);
+  --popover-foreground: var(--arcade-paper);
+  --secondary: var(--arcade-raised);
+  --secondary-foreground: var(--arcade-paper);
+  --muted: var(--arcade-raised);
+  --muted-foreground: var(--arcade-muted);
+  --accent: var(--arcade-raised);
+  --accent-foreground: var(--arcade-paper);
+  --destructive: #ff3ccf;
+  --warning: #ffd400;
+  --success: #4dff5e;
+  --border: var(--arcade-line);
+  --input: var(--arcade-line);
+  --ring: var(--ui-accent);
+  --chart-1: #ff2b3a;
+  --chart-2: #35c6ff;
+  --chart-3: #ff3ccf;
+  --chart-4: #ffd400;
+  --chart-5: #00e8d5;
+  --sidebar: var(--arcade-panel);
+  --sidebar-foreground: var(--arcade-paper);
+  --sidebar-accent: var(--arcade-raised);
+  --sidebar-accent-foreground: var(--arcade-paper);
+  --sidebar-border: var(--arcade-line);
+  --sidebar-ring: var(--ui-accent);
+  --checker-a: var(--arcade-night);
+  --checker-b: var(--arcade-raised);
+}
+/* Headings in the site's pixel font, with its hard shadow and accent glow. */
+:root[data-theme='arcade'] h1 {
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-shadow:
+    2px 2px 0 #000,
+    0 0 18px rgb(var(--arcade-glow) / 0.35);
+}
+:root[data-theme='arcade'] h2.eyebrow {
+  color: var(--ui-accent);
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+:root[data-theme='arcade'] h2.eyebrow::before {
+  content: '+ ';
+}
+/* The channel stripe along the top, as on every page of the site. */
+:root[data-theme='arcade'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 4px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #ececec 0 14.28%,
+    #ffd400 0 28.57%,
+    #00e8d5 0 42.85%,
+    #4dff5e 0 57.14%,
+    #ff3ccf 0 71.42%,
+    #ff2b3a 0 85.71%,
+    #3a4dff 0
+  );
+}
+/* Faint CRT scanlines on the UI surfaces, behind the preview so its colors
+   stay true. */
+:root[data-theme='arcade'] {
+  --arcade-scan: repeating-linear-gradient(
+    0deg,
+    rgb(0 0 0 / 0.16) 0 1px,
+    transparent 1px 3px
+  );
+}
+:root[data-theme='arcade'] body,
+:root[data-theme='arcade'] .bg-card,
+:root[data-theme='arcade'] .bg-background,
+:root[data-theme='arcade'] .bg-sidebar {
+  background-image: var(--arcade-scan);
+}
+/* Primary buttons glow in the accent like the site's on-air buttons, with
+   a hard pixel drop shadow. Corners stay rounded, as in the other themes. */
+:root[data-theme='arcade'] button.bg-primary {
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  box-shadow:
+    3px 3px 0 #000,
+    0 0 22px rgb(var(--arcade-glow) / 0.45);
+}
+:root[data-theme='arcade'] button.bg-primary:hover {
+  box-shadow:
+    3px 3px 0 #000,
+    0 0 32px rgb(var(--arcade-glow) / 0.65);
+}
+:root[data-theme='arcade'] button.bg-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow:
+    1px 1px 0 #000,
+    0 0 22px rgb(var(--arcade-glow) / 0.45);
+}
+/* Accent slider knobs and pixel focus outlines. */
+:root[data-theme='arcade']
+  input[type='range'].brand-range::-webkit-slider-thumb {
+  background: var(--ui-accent);
+}
+:root[data-theme='arcade'] input[type='range'].brand-range::-moz-range-thumb {
+  background: var(--ui-accent);
+}
+:root[data-theme='arcade'] :focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+:root[data-theme='arcade'] header.bg-card,
+:root[data-theme='arcade'] .bg-popover {
+  background-color: rgb(10 12 24 / 0.82);
+  backdrop-filter: blur(8px);
 }
 
 @theme inline {

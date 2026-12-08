@@ -28,6 +28,7 @@ import {
   type PaletteKey,
 } from '@/lib/brand/kit'
 import { logoFromFile } from '@/lib/brand/uploads'
+import { ColorSwatchPicker } from './ColorPicker'
 import { contrast, luminance } from '@/lib/template/brand'
 import { Section, Segmented } from '@/components/generator/controls'
 
@@ -106,19 +107,17 @@ function ColorRow({
   const hex = kit.palette[k]
   return (
     <div className="flex items-center gap-2.5">
-      <label
-        className="relative size-8 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border"
-        style={{ background: hex }}
-        title={`Change ${kit.paletteNames[k]}`}
-      >
-        <input
-          type="color"
-          value={hex}
-          aria-label={`${role ?? kit.paletteNames[k]} color`}
-          onChange={(e) => onChange(e.target.value, kit.paletteNames[k])}
-          className="absolute inset-0 cursor-pointer opacity-0"
-        />
-      </label>
+      <ColorSwatchPicker
+        value={hex}
+        label={`${role ?? kit.paletteNames[k]} color`}
+        title={role ? `${role}: ${kit.paletteNames[k]}` : kit.paletteNames[k]}
+        description={hint}
+        suggestions={kitColors(kit)
+          .filter((o) => o !== k)
+          .map((o) => ({ hex: kit.palette[o], name: kit.paletteNames[o] }))}
+        onChange={(v) => onChange(v, kit.paletteNames[k])}
+        className="size-8"
+      />
       <div className="min-w-0 flex-1">
         <Input
           value={kit.paletteNames[k]}
@@ -555,7 +554,9 @@ export function BrandKitEditor({
             onClick={onDelete}
           >
             <Trash2 />
-            {example ? 'Reset to the built-in example' : 'Delete this brand kit'}
+            {example
+              ? 'Reset to the built-in example'
+              : 'Delete this brand kit'}
           </Button>
         </div>
       ) : null}

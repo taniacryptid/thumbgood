@@ -220,10 +220,11 @@ const neonParts = (
     angle: 348,
     grain: 0.08,
   },
-  // 4: black, lit by a red glow and a teal glow, like the site's channels.
+  // 4: black, lit by a channel red glow (Arcade keeps it in `lime`, since
+  // its accent is green) and a teal glow, like the site's channels.
   {
     mode: 'mesh',
-    colors: [P.black, P.red, P.turquoise],
+    colors: [P.black, P.lime, P.turquoise],
     points: [
       [0.82, 0.7],
       [0.1, 0.05],
@@ -231,10 +232,11 @@ const neonParts = (
     radii: [0.34, 0.3],
     grain: 0.16,
   },
-  // 5: teal into power-up green waves over black, like a screen saver.
+  // 5: teal into accent (power-up green) waves over black, like a screen
+  // saver.
   {
     mode: 'wave',
-    colors: [P.black, P.turquoise, P.lime],
+    colors: [P.black, P.turquoise, P.red],
     stops: [0.2, 0.62, 1],
     amp: 0.06,
     freq: 4,
@@ -242,10 +244,10 @@ const neonParts = (
   },
   // 6: flat cabinet black.
   flat('ink'),
-  // 7: a power-up green glow on black.
+  // 7: an accent (power-up green) glow on black.
   {
     mode: 'radial',
-    colors: [P.lime, P.ink, P.black],
+    colors: [P.red, P.ink, P.black],
     stops: [0.02, 0.5, 1.1],
     center: [0.72, 0.4],
     sizeX: 0.7,

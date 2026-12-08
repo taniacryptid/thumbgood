@@ -189,11 +189,15 @@ export const ARCADE_KIT: BrandKit = {
   palette: {
     black: '#04050b',
     ink: '#111119',
-    red: '#ff2b3a',
+    // The accent (headlines, the logo's Accent color, the hard stripe) is
+    // power-up green, as in the editor's Arcade theme, so it never reads as
+    // the taniacryptid kit's red. Channel red is still in the kit, in the
+    // slot the glows use.
+    red: '#4dff5e',
     orange: '#ff8a1f',
     peach: '#f8b878',
     gold: '#ffd400',
-    lime: '#4dff5e',
+    lime: '#ff2b3a',
     green: '#a9b0cc',
     turquoise: '#00e8d5',
     sky: '#35c6ff',
@@ -210,11 +214,11 @@ export const ARCADE_KIT: BrandKit = {
   paletteNames: {
     black: 'Night',
     ink: 'Cabinet black',
-    red: 'Channel red',
+    red: 'Power-up green',
     orange: 'Fireball',
     peach: 'Skin tone',
     gold: 'Mustard',
-    lime: 'Power-up green',
+    lime: 'Channel red',
     green: 'Scanline grey',
     turquoise: 'Teal',
     sky: 'Sky',

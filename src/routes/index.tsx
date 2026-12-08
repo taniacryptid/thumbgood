@@ -65,7 +65,12 @@ import {
 import { isAdmin, useAuth } from '@/lib/account/auth'
 import { DRAFT_ID, isSaved, useBrandKits } from '@/lib/account/useBrandKits'
 import { recolorDesign } from '@/lib/brand/apply'
-import { isExample, kitColors, type BrandKit } from '@/lib/brand/kit'
+import {
+  isExample,
+  kitColors,
+  type BrandKit,
+  type PaletteKey,
+} from '@/lib/brand/kit'
 import { personFromPhoto } from '@/lib/brand/uploads'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -372,9 +377,46 @@ function Generator() {
     if (!admin || !isExample(before)) return
     setEditing({ before, isNew: false, example: true, draft: before })
   }
+  // Quick color changes from the kit list: live like the editor, kept
+  // until saved or undone. An example becomes the user's own copy.
+  const [recolor, setRecolor] = React.useState<{
+    before: BrandKit
+    draft: BrandKit
+  } | null>(null)
+  const quickColor = (k: PaletteKey, hex: string) => {
+    const before = recolor?.before ?? brands.active
+    const cur =
+      recolor?.draft ??
+      (isSaved(brands.active) || brands.active.id === DRAFT_ID
+        ? brands.active
+        : {
+            ...fromStarter(brands.active),
+            id: DRAFT_ID,
+            name: `My ${brands.active.name}`,
+          })
+    const draft = { ...cur, palette: { ...cur.palette, [k]: hex } }
+    setRecolor({ before, draft })
+    void brands.use(draft)
+  }
+  const undoColors = () => {
+    if (recolor) void brands.use(recolor.before)
+    setRecolor(null)
+  }
+  const saveColors = async () => {
+    if (!recolor) return
+    try {
+      const saved = await brands.save(recolor.draft)
+      setRecolor(null)
+      toast.success(`Saved ${saved.name}`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Saving failed.')
+    }
+  }
   const startEditing = (isNew: boolean, draft?: BrandKit) => {
-    const before = brands.active
-    const base = fromStarter(draft ?? before)
+    // Unsaved quick color changes carry into the editor, and Back undoes them.
+    const before = recolor?.before ?? brands.active
+    setRecolor(null)
+    const base = fromStarter(draft ?? brands.active)
     setEditing({
       before,
       isNew: isNew || !isSaved(base),
@@ -1214,7 +1256,16 @@ function Generator() {
                       kits={brands.kits}
                       active={brands.active}
                       signedIn={!!auth.user}
-                      onUse={(kit) => void brands.use(kit)}
+                      onUse={(kit) => {
+                        if (kit.id === brands.active.id) return
+                        setRecolor(null)
+                        void brands.use(kit)
+                      }}
+                      onColor={quickColor}
+                      changed={!!recolor}
+                      saving={brands.saving}
+                      onSaveColors={() => void saveColors()}
+                      onUndoColors={undoColors}
                       onEdit={() => startEditing(false)}
                       onEditExample={admin ? editExample : undefined}
                       onNew={() => startEditing(true)}

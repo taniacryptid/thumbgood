@@ -5,7 +5,6 @@ import type { Framing, PixelBox } from './framing'
 import {
   clampGradientIndex,
   DEFAULT_GRADIENT,
-  matchPreset,
   presetSpec,
   sanitizeSpec,
   type GradientSpec,
@@ -469,9 +468,6 @@ export const createDefaultDesign = (): DesignState => ({
   thumbLabelBox: true,
 })
 
-/** Preset 3: flat midnight navy, under the showcase's red-ringed circles. */
-export const SHOWCASE_GRADIENT = 2
-
 /**
  * The default text for each kind, from the active brand kit, used when
  * switching from untouched text.
@@ -519,18 +515,11 @@ export function applyKind(d: DesignState, kind: DesignKind): DesignState {
     )
   })
   const text = untouched ? kindText(kind) : {}
-  // The default gradient swaps with the showcase's, keeping the loop. The
-  // video thumbnail keeps the default, whose dark ground suits its white
-  // headline.
-  const swap = (g: GradientSpec, from: number, to: number) =>
-    matchPreset(g) === from
-      ? { gradientSpec: { ...presetSpec(to), loop: g.loop } }
-      : {}
+  // The background the user picked is never changed by switching kinds.
   let next: DesignState = { ...d, ...text, kind }
   if (d.kind === 'showcase') {
     next = {
       ...next,
-      ...swap(next.gradientSpec, SHOWCASE_GRADIENT, DEFAULT_GRADIENT),
       headshots: 'lineup',
       titleBox: false,
       wideLayout: 'side',
@@ -549,7 +538,6 @@ export function applyKind(d: DesignState, kind: DesignKind): DesignState {
   if (kind === 'showcase') {
     next = {
       ...next,
-      ...swap(next.gradientSpec, DEFAULT_GRADIENT, SHOWCASE_GRADIENT),
       headshots: 'circles',
       titleBox: true,
       wideLayout: 'top',

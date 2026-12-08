@@ -174,6 +174,30 @@ describe('arcade palette', () => {
   })
 })
 
+describe('example accents', () => {
+  it('are clearly different hues in every example kit', async () => {
+    const { EXAMPLE_KITS, ARCADE_KIT } = await import('@/brand.config')
+    const { contrast } = await import('@/lib/template/brand')
+    // Arcade's accent must not read as Midnight's red.
+    const rgb = (h: string) =>
+      [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+    const dist = (a: string, b: string) => {
+      const [x, y] = [rgb(a), rgb(b)]
+      return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])
+    }
+    expect(
+      dist(ARCADE_KIT.palette.red, STARTER_KIT.palette.red),
+    ).toBeGreaterThan(150)
+    for (const kit of EXAMPLE_KITS)
+      expect(
+        contrast(
+          kit.palette.red,
+          kit.ground === 'light' ? kit.palette.white : kit.palette.black,
+        ),
+      ).toBeGreaterThan(3)
+  })
+})
+
 describe('kit colors', () => {
   it('cover every color a kit draws with, and stay between 5 and 9', async () => {
     const { EXAMPLE_KITS } = await import('@/brand.config')

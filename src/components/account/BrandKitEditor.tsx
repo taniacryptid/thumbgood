@@ -166,6 +166,7 @@ function paletteWarnings(kit: BrandKit) {
 export function BrandKitEditor({
   kit,
   isNew,
+  example,
   signedIn,
   saving,
   onChange,
@@ -176,6 +177,8 @@ export function BrandKitEditor({
 }: {
   kit: BrandKit
   isNew: boolean
+  /** An admin editing an example kit: saving changes it for everyone. */
+  example?: boolean
   signedIn: boolean
   saving: boolean
   onChange: (kit: BrandKit) => void
@@ -266,7 +269,11 @@ export function BrandKitEditor({
         </Button>
         <div className="min-w-0 flex-1">
           <div className="eyebrow text-muted-foreground">
-            {isNew ? 'New brand kit' : 'Brand kit'}
+            {example
+              ? 'Example kit (everyone)'
+              : isNew
+                ? 'New brand kit'
+                : 'Brand kit'}
           </div>
           <div className="truncate text-sm font-medium">{kit.name}</div>
         </div>
@@ -286,6 +293,13 @@ export function BrandKitEditor({
           </Button>
         )}
       </div>
+
+      {example ? (
+        <p className="mt-4 rounded-lg border border-border bg-muted/40 p-3 text-[12px] leading-snug text-muted-foreground">
+          You’re editing an example kit as an admin. Saving changes it for
+          everyone who uses the app, including people who aren’t signed in.
+        </p>
+      ) : null}
 
       {!signedIn ? (
         <p className="mt-4 rounded-lg border border-border bg-muted/40 p-3 text-[12px] leading-snug text-muted-foreground">
@@ -541,7 +555,7 @@ export function BrandKitEditor({
             onClick={onDelete}
           >
             <Trash2 />
-            Delete this brand kit
+            {example ? 'Reset to the built-in example' : 'Delete this brand kit'}
           </Button>
         </div>
       ) : null}

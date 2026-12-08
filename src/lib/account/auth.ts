@@ -15,6 +15,12 @@ import {
 } from '@netlify/identity'
 import { toast } from 'sonner'
 
+/**
+ * Admins (the `admin` Identity role, set in the Netlify dashboard) can edit
+ * the example kits for everyone. The server checks it again on every save.
+ */
+export const isAdmin = (user: User | null) => !!user?.roles?.includes('admin')
+
 export type OAuthProvider = 'google' | 'github'
 
 export interface AuthState {

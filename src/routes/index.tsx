@@ -1,5 +1,5 @@
 import { APP } from '@/app.config'
-import { EXAMPLE_KITS, STARTER_KIT, fromStarter } from '@/brand.config'
+import { STARTER_KIT, fromStarter } from '@/brand.config'
 import * as React from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
@@ -62,10 +62,10 @@ import {
   updateTemplate,
   type SavedTemplate,
 } from '@/lib/account/api'
-import { useAuth } from '@/lib/account/auth'
+import { isAdmin, useAuth } from '@/lib/account/auth'
 import { DRAFT_ID, isSaved, useBrandKits } from '@/lib/account/useBrandKits'
 import { recolorDesign } from '@/lib/brand/apply'
-import { kitColors, type BrandKit } from '@/lib/brand/kit'
+import { isExample, kitColors, type BrandKit } from '@/lib/brand/kit'
 import { personFromPhoto } from '@/lib/brand/uploads'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -359,11 +359,19 @@ function Generator() {
   })
 
   // The brand kit editor: a draft that's live in the preview until saved.
+  // `example`: an admin editing one of the example kits for everyone.
   const [editing, setEditing] = React.useState<{
     draft: BrandKit
     before: BrandKit
     isNew: boolean
+    example?: boolean
   } | null>(null)
+  const admin = isAdmin(auth.user)
+  const editExample = () => {
+    const before = brands.active
+    if (!admin || !isExample(before)) return
+    setEditing({ before, isNew: false, example: true, draft: before })
+  }
   const startEditing = (isNew: boolean, draft?: BrandKit) => {
     const before = brands.active
     const base = fromStarter(draft ?? before)
@@ -393,11 +401,32 @@ function Generator() {
   const saveDraft = async () => {
     if (!editing) return
     try {
-      const saved = await brands.save(editing.draft)
+      const saved = editing.example
+        ? await brands.publishExample(editing.draft)
+        : await brands.save(editing.draft)
       setEditing(null)
-      toast.success(`Saved ${saved.name}`)
+      toast.success(
+        editing.example
+          ? `Saved the ${saved.name} example for everyone`
+          : `Saved ${saved.name}`,
+      )
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Saving failed.')
+    }
+  }
+  const resetExampleKit = async (kit: BrandKit) => {
+    if (
+      !window.confirm(
+        `Put the ${kit.name} example back to the built-in version for everyone?`,
+      )
+    )
+      return
+    try {
+      await brands.resetExample(kit.id)
+      setEditing(null)
+      toast.success(`Reset the ${kit.name} example`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Resetting failed.')
     }
   }
   const deleteBrand = async (kit: BrandKit) => {
@@ -1154,15 +1183,20 @@ function Generator() {
             <BrandKitEditor
               kit={editing.draft}
               isNew={editing.isNew}
+              example={editing.example}
               signedIn={!!auth.user}
               saving={brands.saving}
               onChange={editDraft}
               onSave={saveDraft}
               onCancel={cancelEditing}
               onDelete={
-                isSaved(editing.draft)
-                  ? () => void deleteBrand(editing.draft)
-                  : undefined
+                editing.example
+                  ? brands.isEdited(editing.draft.id)
+                    ? () => void resetExampleKit(editing.draft)
+                    : undefined
+                  : isSaved(editing.draft)
+                    ? () => void deleteBrand(editing.draft)
+                    : undefined
               }
               onSignIn={() =>
                 askSignIn('Sign in to save your brand kit. It’s free.')
@@ -1176,12 +1210,13 @@ function Generator() {
                 <>
                   <Section title="Brand kit">
                     <BrandKitPicker
-                      examples={EXAMPLE_KITS}
+                      examples={brands.examples}
                       kits={brands.kits}
                       active={brands.active}
                       signedIn={!!auth.user}
                       onUse={(kit) => void brands.use(kit)}
                       onEdit={() => startEditing(false)}
+                      onEditExample={admin ? editExample : undefined}
                       onNew={() => startEditing(true)}
                       onSignIn={() => askSignIn()}
                     />

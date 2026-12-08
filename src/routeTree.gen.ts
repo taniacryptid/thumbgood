@@ -14,6 +14,8 @@ import { Route as ApiAssetsIndexRouteImport } from './routes/api.assets.index'
 import { Route as ApiAssetsSplatRouteImport } from './routes/api.assets.$'
 import { Route as ApiBrandsIndexRouteImport } from './routes/api.brands.index'
 import { Route as ApiBrandsIdRouteImport } from './routes/api.brands.$id'
+import { Route as ApiExamplesIndexRouteImport } from './routes/api.examples.index'
+import { Route as ApiExamplesIdRouteImport } from './routes/api.examples.$id'
 import { Route as ApiTemplatesIndexRouteImport } from './routes/api.templates.index'
 import { Route as ApiTemplatesIdRouteImport } from './routes/api.templates.$id'
 
@@ -42,6 +44,16 @@ const ApiBrandsIdRoute = ApiBrandsIdRouteImport.update({
   path: '/api/brands/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiExamplesIndexRoute = ApiExamplesIndexRouteImport.update({
+  id: '/api/examples/',
+  path: '/api/examples/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiExamplesIdRoute = ApiExamplesIdRouteImport.update({
+  id: '/api/examples/$id',
+  path: '/api/examples/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTemplatesIndexRoute = ApiTemplatesIndexRouteImport.update({
   id: '/api/templates/',
   path: '/api/templates/',
@@ -57,18 +69,22 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/assets/$': typeof ApiAssetsSplatRoute
   '/api/brands/$id': typeof ApiBrandsIdRoute
+  '/api/examples/$id': typeof ApiExamplesIdRoute
   '/api/templates/$id': typeof ApiTemplatesIdRoute
   '/api/assets/': typeof ApiAssetsIndexRoute
   '/api/brands/': typeof ApiBrandsIndexRoute
+  '/api/examples/': typeof ApiExamplesIndexRoute
   '/api/templates/': typeof ApiTemplatesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/assets/$': typeof ApiAssetsSplatRoute
   '/api/brands/$id': typeof ApiBrandsIdRoute
+  '/api/examples/$id': typeof ApiExamplesIdRoute
   '/api/templates/$id': typeof ApiTemplatesIdRoute
   '/api/assets': typeof ApiAssetsIndexRoute
   '/api/brands': typeof ApiBrandsIndexRoute
+  '/api/examples': typeof ApiExamplesIndexRoute
   '/api/templates': typeof ApiTemplatesIndexRoute
 }
 export interface FileRoutesById {
@@ -76,9 +92,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/api/assets/$': typeof ApiAssetsSplatRoute
   '/api/brands/$id': typeof ApiBrandsIdRoute
+  '/api/examples/$id': typeof ApiExamplesIdRoute
   '/api/templates/$id': typeof ApiTemplatesIdRoute
   '/api/assets/': typeof ApiAssetsIndexRoute
   '/api/brands/': typeof ApiBrandsIndexRoute
+  '/api/examples/': typeof ApiExamplesIndexRoute
   '/api/templates/': typeof ApiTemplatesIndexRoute
 }
 export interface FileRouteTypes {
@@ -87,27 +105,33 @@ export interface FileRouteTypes {
     | '/'
     | '/api/assets/$'
     | '/api/brands/$id'
+    | '/api/examples/$id'
     | '/api/templates/$id'
     | '/api/assets/'
     | '/api/brands/'
+    | '/api/examples/'
     | '/api/templates/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/api/assets/$'
     | '/api/brands/$id'
+    | '/api/examples/$id'
     | '/api/templates/$id'
     | '/api/assets'
     | '/api/brands'
+    | '/api/examples'
     | '/api/templates'
   id:
     | '__root__'
     | '/'
     | '/api/assets/$'
     | '/api/brands/$id'
+    | '/api/examples/$id'
     | '/api/templates/$id'
     | '/api/assets/'
     | '/api/brands/'
+    | '/api/examples/'
     | '/api/templates/'
   fileRoutesById: FileRoutesById
 }
@@ -115,9 +139,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiAssetsSplatRoute: typeof ApiAssetsSplatRoute
   ApiBrandsIdRoute: typeof ApiBrandsIdRoute
+  ApiExamplesIdRoute: typeof ApiExamplesIdRoute
   ApiTemplatesIdRoute: typeof ApiTemplatesIdRoute
   ApiAssetsIndexRoute: typeof ApiAssetsIndexRoute
   ApiBrandsIndexRoute: typeof ApiBrandsIndexRoute
+  ApiExamplesIndexRoute: typeof ApiExamplesIndexRoute
   ApiTemplatesIndexRoute: typeof ApiTemplatesIndexRoute
 }
 
@@ -158,6 +184,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBrandsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/examples/': {
+      id: '/api/examples/'
+      path: '/api/examples'
+      fullPath: '/api/examples/'
+      preLoaderRoute: typeof ApiExamplesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/examples/$id': {
+      id: '/api/examples/$id'
+      path: '/api/examples/$id'
+      fullPath: '/api/examples/$id'
+      preLoaderRoute: typeof ApiExamplesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/templates/': {
       id: '/api/templates/'
       path: '/api/templates'
@@ -179,9 +219,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiAssetsSplatRoute: ApiAssetsSplatRoute,
   ApiBrandsIdRoute: ApiBrandsIdRoute,
+  ApiExamplesIdRoute: ApiExamplesIdRoute,
   ApiTemplatesIdRoute: ApiTemplatesIdRoute,
   ApiAssetsIndexRoute: ApiAssetsIndexRoute,
   ApiBrandsIndexRoute: ApiBrandsIndexRoute,
+  ApiExamplesIndexRoute: ApiExamplesIndexRoute,
   ApiTemplatesIndexRoute: ApiTemplatesIndexRoute,
 }
 export const routeTree = rootRouteImport

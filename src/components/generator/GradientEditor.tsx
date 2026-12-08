@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/popover'
 import {
   GRADIENT_MODES,
+  TAPE_STYLES,
   PALETTE_SWATCHES,
   colorName,
   isOnBrand,
@@ -18,11 +19,13 @@ import {
   type GradientMode,
   type GradientSpec,
 } from '@/lib/template/gradient'
+import { kitColors } from '@/lib/brand/kit'
+import { getBrand } from '@/lib/template/brand'
 
 const fixed = (v: number) => v.toFixed(2)
 const degrees = (v: number) => `${Math.round(v)}°`
 
-/** Picks one of the 18 palette colors, or a hex value. */
+/** Picks one of the kit's colors, or a hex value. */
 function ColorButton({
   value,
   label,
@@ -53,10 +56,12 @@ function ColorButton({
       <PopoverContent align="start" className="w-64 p-3">
         <div
           role="group"
-          aria-label="2026 palette"
+          aria-label="Brand colors"
           className="grid grid-cols-6 gap-1.5"
         >
-          {PALETTE_SWATCHES.map((c) => (
+          {PALETTE_SWATCHES.filter((c) =>
+            kitColors(getBrand()).includes(c.key),
+          ).map((c) => (
             <button
               key={c.key}
               type="button"
@@ -338,6 +343,59 @@ export function TextureEditor({
             onChange={(v) => set({ [r.key]: v })}
           />
         ))}
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-[12px] text-muted-foreground">Tape stripes</div>
+        <Segmented
+          label="Tape stripes"
+          value={String(spec.tape)}
+          options={TAPE_STYLES.map((t) => ({
+            value: String(t.value),
+            label: t.label,
+          }))}
+          onChange={(v) => set({ tape: Number(v) })}
+        />
+        {spec.tape ? (
+          <div className="space-y-1 pt-1">
+            <RangeRow
+              id="tape-at"
+              label="Position"
+              value={spec.tapeAt}
+              min={0}
+              max={1}
+              step={0.01}
+              format={(v) => `${Math.round((v - 0.5) * 200)}`}
+              onChange={(v) => set({ tapeAt: v })}
+            />
+            <RangeRow
+              id="tape-angle"
+              label="Tilt"
+              value={spec.tapeAngle}
+              min={-45}
+              max={45}
+              step={1}
+              format={degrees}
+              onChange={(v) => set({ tapeAngle: v })}
+            />
+            <RangeRow
+              id="tape-size"
+              label="Thickness"
+              value={spec.tapeSize}
+              min={0.4}
+              max={2}
+              step={0.05}
+              format={(v) => `${Math.round(v * 100)}%`}
+              onChange={(v) => set({ tapeSize: v })}
+            />
+            <button
+              type="button"
+              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              onClick={() => set({ tapeAngle: 0, tapeSize: 1, tapeAt: 0.5 })}
+            >
+              Reset stripes
+            </button>
+          </div>
+        ) : null}
       </div>
       <p className="text-[11px] leading-snug text-muted-foreground">
         Motion and Loop set how the gradient moves when the preview plays and in

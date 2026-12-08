@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { NotFoundPage } from '@/components/error-pages'
 
 import { APP } from '@/app.config'
+import { DEFAULT_THEME, THEME_SCRIPT } from '@/lib/ui/theme'
 
 import '../styles.css'
 
@@ -72,8 +73,15 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    // The theme script may change the theme before hydration.
+    <html
+      lang="en"
+      className="dark"
+      data-theme={DEFAULT_THEME}
+      suppressHydrationWarning
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

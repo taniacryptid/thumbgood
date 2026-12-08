@@ -10,7 +10,7 @@
  */
 
 import type { BrandKit } from '@/lib/brand/kit'
-import { STARTER_ID } from '@/lib/brand/kit'
+import { STARTER_ID, isExample } from '@/lib/brand/kit'
 import { LOGO_ARTWORK } from './brand.logo'
 
 export const STARTER_KIT: BrandKit = {
@@ -71,6 +71,7 @@ export const STARTER_KIT: BrandKit = {
   /** A sparkle placeholder (brand.logo.ts) until a kit uploads its own. */
   logo: LOGO_ARTWORK,
   logoBlack: '#000000',
+  ground: 'dark',
   text: {
     eventTitle: 'godzilla said put something here',
     eventHeadline: 'BE STRANGE.',
@@ -100,11 +101,161 @@ export const STARTER_KIT: BrandKit = {
 export const CAP_HEIGHT = 0.72
 
 /**
- * A new kit based on the starter: its look and text, without the example
+ * The same brand in a light, retro print feel, after the Sakura Chroma
+ * template (a 1970s Japanese cassette-package look): warm cream paper,
+ * warm-brown ink instead of black, and six flat primaries (stamp red,
+ * sakura pink, sunset orange, mustard, grass green and tape blue) for
+ * ribbons and petal blobs. Condensed black display type, Albert Sans for
+ * labels and body, JetBrains Mono for details.
+ */
+export const PAPER_KIT: BrandKit = {
+  ...STARTER_KIT,
+  id: 'example-paper',
+  name: 'vintage paper',
+  palette: {
+    black: '#3a2516',
+    // The same brown, so Paper has one dark color.
+    ink: '#3a2516',
+    red: '#e5392a',
+    orange: '#f09131',
+    peach: '#f2b49a',
+    gold: '#f0bc2a',
+    lime: '#3d9f47',
+    green: '#c9b88e',
+    turquoise: '#5fb3a8',
+    sky: '#3f8bc4',
+    teal: '#2c4a5e',
+    cobalt: '#2f5d8a',
+    purple: '#5a3a5e',
+    lilac: '#e54489',
+    plum: '#2e1c24',
+    pink: '#a8281c',
+    mist: '#e5d6b0',
+    white: '#f1e6cb',
+  },
+  paletteNames: {
+    black: 'Ink brown',
+    ink: 'Ink brown',
+    red: 'Stamp red',
+    orange: 'Sunset orange',
+    peach: 'Skin tone',
+    gold: 'Mustard',
+    lime: 'Grass green',
+    green: 'Kraft',
+    turquoise: 'Mint',
+    sky: 'Tape blue',
+    teal: 'Harbor blue',
+    cobalt: 'Stamp blue',
+    purple: 'Violet ink',
+    lilac: 'Sakura pink',
+    plum: 'Dried wine',
+    pink: 'Deep red',
+    mist: 'Kraft paper',
+    white: 'Cream paper',
+  },
+  fonts: {
+    display: 'big-shoulders-display',
+    label: 'albert-sans',
+    sans: 'albert-sans',
+    mono: 'jetbrains-mono',
+  },
+  logoBlack: '#3a2516',
+  // Light backgrounds: cream paper with ribbons and petal blobs, brown text.
+  ground: 'light',
+  text: {
+    eventTitle: 'side a: dear godzilla',
+    eventHeadline: 'WISH YOU WERE HUGE.',
+    showcaseHeadline: 'LETTERS FROM THE DEEP',
+    showcaseDetails: 'Recorded live, side A and B',
+    coverTitle: 'TANIACRYPTID TAPES',
+    coverHeadline: 'DEAR MONSTER',
+    thumbnailTitle: 'TANIACRYPTID / SIDE A',
+    thumbnailHeadline: 'A MIXTAPE FOR *GODZILLA*',
+  },
+}
+
+/**
+ * The same brand in a retro game feel, from taniacryptid.netlify.app: night
+ * black, channel red, mustard, teal, power-up green and hot pink. Pixel
+ * headlines and mono labels, as on the site and the editor's Arcade theme.
+ */
+export const ARCADE_KIT: BrandKit = {
+  ...STARTER_KIT,
+  id: 'example-arcade',
+  name: 'retro bit',
+  // 8-bit backgrounds: bands, glows and a synth sunset on night black,
+  // drawn in big dithered pixels like the site's TV.
+  ground: 'neon',
+  palette: {
+    black: '#04050b',
+    ink: '#111119',
+    red: '#ff2b3a',
+    orange: '#ff8a1f',
+    peach: '#f8b878',
+    gold: '#ffd400',
+    lime: '#4dff5e',
+    green: '#a9b0cc',
+    turquoise: '#00e8d5',
+    sky: '#35c6ff',
+    teal: '#00524f',
+    cobalt: '#3a4dff',
+    purple: '#8b2bff',
+    lilac: '#ff3ccf',
+    plum: '#1a0b2e',
+    pink: '#b0102a',
+    // The same as Paper, so Arcade has one light color.
+    mist: '#fff6e5',
+    white: '#fff6e5',
+  },
+  paletteNames: {
+    black: 'Night',
+    ink: 'Cabinet black',
+    red: 'Channel red',
+    orange: 'Fireball',
+    peach: 'Skin tone',
+    gold: 'Mustard',
+    lime: 'Power-up green',
+    green: 'Scanline grey',
+    turquoise: 'Teal',
+    sky: 'Sky',
+    teal: 'Deep teal',
+    cobalt: 'Joystick blue',
+    purple: 'Grape soda',
+    lilac: 'Hot pink',
+    plum: 'Void',
+    pink: 'Game over',
+    mist: 'Screen glow',
+    white: 'Paper',
+  },
+  fonts: {
+    display: 'pixelify-sans',
+    label: 'jetbrains-mono',
+    sans: 'instrument-sans',
+    mono: 'jetbrains-mono',
+  },
+  text: {
+    eventTitle: 'player one, press start',
+    eventHeadline: 'INSERT COIN.',
+    showcaseHeadline: 'HIGH SCORE SHOW',
+    showcaseDetails: 'Now playing on channel 4',
+    coverTitle: 'TANIACRYPTID ARCADE',
+    coverHeadline: 'CONTINUE?',
+    thumbnailTitle: 'TANIACRYPTID / CH 04',
+    thumbnailHeadline: 'BOSS LEVEL *UNLOCKED*',
+  },
+}
+
+/** The example kits, light to dark, as in the theme toggle. */
+export const EXAMPLE_KITS: BrandKit[] = [PAPER_KIT, STARTER_KIT, ARCADE_KIT]
+
+export const exampleById = (id: string) => EXAMPLE_KITS.find((k) => k.id === id)
+
+/**
+ * A new kit based on an example: its look and text, without the example
  * person, so nobody's own brand starts with someone else's face.
  */
 export const fromStarter = (kit: BrandKit): BrandKit =>
-  kit.id === STARTER_ID
+  isExample(kit)
     ? {
         ...kit,
         people: kit.people.filter(

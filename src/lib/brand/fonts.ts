@@ -106,7 +106,42 @@ export const FONT_LIBRARY: LibraryFont[] = [
     bold: 800,
     weights: [400, 500, 600, 800],
   },
+  {
+    id: 'pixelify-sans',
+    family: 'Pixelify Sans',
+    kind: 'display',
+    bold: 700,
+    weights: [400, 500, 600, 700],
+  },
+  {
+    id: 'big-shoulders-display',
+    family: 'Big Shoulders Display',
+    kind: 'display',
+    bold: 900,
+    weights: [700, 900],
+  },
   // Sans.
+  {
+    id: 'albert-sans',
+    family: 'Albert Sans',
+    kind: 'sans',
+    bold: 700,
+    weights: [400, 500, 600, 700],
+  },
+  {
+    id: 'chakra-petch',
+    family: 'Chakra Petch',
+    kind: 'sans',
+    bold: 700,
+    weights: [400, 500, 600, 700],
+  },
+  {
+    id: 'instrument-sans',
+    family: 'Instrument Sans',
+    kind: 'sans',
+    bold: 700,
+    weights: [400, 500, 600, 700],
+  },
   {
     id: 'dm-sans',
     family: 'DM Sans',
@@ -186,6 +221,13 @@ export const FONT_LIBRARY: LibraryFont[] = [
     weights: [400, 500, 600, 700],
   },
   // Mono.
+  {
+    id: 'courier-prime',
+    family: 'Courier Prime',
+    kind: 'mono',
+    bold: 700,
+    weights: [400, 700],
+  },
   {
     id: 'dm-mono',
     family: 'DM Mono',

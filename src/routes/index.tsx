@@ -1,5 +1,5 @@
 import { APP } from '@/app.config'
-import { STARTER_KIT, fromStarter } from '@/brand.config'
+import { EXAMPLE_KITS, STARTER_KIT, fromStarter } from '@/brand.config'
 import * as React from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
@@ -47,6 +47,7 @@ import {
 } from '@/components/generator/SpeakerEditor'
 import { StageCanvas } from '@/components/generator/StageCanvas'
 import { AccountMenu } from '@/components/account/AccountMenu'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { AuthDialog } from '@/components/account/AuthDialog'
 import { BrandKitEditor } from '@/components/account/BrandKitEditor'
 import { BrandKitPicker } from '@/components/account/BrandKitPicker'
@@ -64,7 +65,7 @@ import {
 import { useAuth } from '@/lib/account/auth'
 import { DRAFT_ID, isSaved, useBrandKits } from '@/lib/account/useBrandKits'
 import { recolorDesign } from '@/lib/brand/apply'
-import type { BrandKit } from '@/lib/brand/kit'
+import { kitColors, type BrandKit } from '@/lib/brand/kit'
 import { personFromPhoto } from '@/lib/brand/uploads'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -106,7 +107,7 @@ import {
   PALETTE,
   PALETTE_NAMES,
   contrast,
-  type PaletteColor,
+  getBrand,
 } from '@/lib/template/brand'
 import type { Framing } from '@/lib/template/framing'
 import {
@@ -188,11 +189,9 @@ export const Route = createFileRoute('/')({
 
 const percent = (v: number) => `${Math.round(v * 100)}%`
 
-/** Palette colors bright enough for a ring around a dark circle. */
+/** The kit's colors bright enough for a ring around a dark circle. */
 const ringColors = () =>
-  (Object.keys(PALETTE) as PaletteColor[]).filter(
-    (c) => contrast(PALETTE[c], PALETTE.black) >= 3,
-  )
+  kitColors(getBrand()).filter((c) => contrast(PALETTE[c], PALETTE.black) >= 3)
 
 function slugify(s: string) {
   return (
@@ -1125,6 +1124,7 @@ function Generator() {
           </button>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <AccountMenu
             user={auth.user}
             ready={auth.ready}
@@ -1176,7 +1176,7 @@ function Generator() {
                 <>
                   <Section title="Brand kit">
                     <BrandKitPicker
-                      starter={STARTER_KIT}
+                      examples={EXAMPLE_KITS}
                       kits={brands.kits}
                       active={brands.active}
                       signedIn={!!auth.user}
@@ -2242,7 +2242,6 @@ function Generator() {
             time={time}
           />
         </main>
-
       </div>
       <AuthDialog
         open={authOpen || auth.recovering}

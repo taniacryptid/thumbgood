@@ -1,10 +1,26 @@
 import { Check, Pencil, Plus } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import type { BrandKit } from '@/lib/brand/kit'
+import { isExample, kitColors, type BrandKit } from '@/lib/brand/kit'
+import { contrast } from '@/lib/template/brand'
+import { presetsFor } from '@/lib/template/gradient'
 import { LogoPreview } from './BrandKitEditor'
 
-const SWATCHES = ['black', 'ink', 'red', 'teal', 'cobalt', 'white'] as const
+/**
+ * A kit's icon: its logo on a sketch of its default background, in its
+ * accent (or its light or dark color when the accent doesn't show there).
+ */
+function kitIcon(kit: BrandKit) {
+  const [base, glow, end] = presetsFor(kit)[0].colors
+  const mark =
+    [kit.palette.red, kit.palette.white, kit.palette.black].find(
+      (c) => contrast(c, base) >= 3,
+    ) ?? kit.palette.white
+  return {
+    background: `radial-gradient(circle at 80% 90%, ${glow} 0%, transparent 60%), linear-gradient(180deg, ${base} 35%, ${end})`,
+    mark,
+  }
+}
 
 function KitRow({
   kit,
@@ -14,7 +30,7 @@ function KitRow({
 }: {
   kit: BrandKit
   active: boolean
-  /** The built-in example kit. */
+  /** One of the built-in example kits. */
   example?: boolean
   onClick: () => void
 }) {
@@ -27,11 +43,11 @@ function KitRow({
     >
       <span
         className="flex size-10 shrink-0 items-center justify-center rounded-md p-1.5"
-        style={{ background: kit.palette.black }}
+        style={{ background: kitIcon(kit).background }}
       >
         <LogoPreview
           art={kit.logo.mark}
-          color={kit.palette.white}
+          color={kitIcon(kit).mark}
           className="block size-full"
         />
       </span>
@@ -45,7 +61,7 @@ function KitRow({
           ) : null}
         </span>
         <span className="mt-1 flex gap-1">
-          {SWATCHES.map((k) => (
+          {kitColors(kit).map((k) => (
             <span
               key={k}
               className="size-3 rounded-full border border-white/15"
@@ -59,9 +75,9 @@ function KitRow({
   )
 }
 
-/** The Start step's brand choice: the starter kit, saved kits, and New. */
+/** The Start step's brand choice: the example kits, saved kits, and New. */
 export function BrandKitPicker({
-  starter,
+  examples,
   kits,
   active,
   signedIn,
@@ -70,7 +86,7 @@ export function BrandKitPicker({
   onNew,
   onSignIn,
 }: {
-  starter: BrandKit
+  examples: BrandKit[]
   kits: BrandKit[]
   active: BrandKit
   signedIn: boolean
@@ -80,7 +96,7 @@ export function BrandKitPicker({
   onSignIn: () => void
 }) {
   // An unsaved kit (being tried out) is listed too, so it can be edited.
-  const listed = [starter, ...kits]
+  const listed = [...examples, ...kits]
   const all = listed.some((k) => k.id === active.id)
     ? listed
     : [active, ...listed]
@@ -91,7 +107,7 @@ export function BrandKitPicker({
           key={k.id}
           kit={k}
           active={k.id === active.id}
-          example={k.id === starter.id}
+          example={isExample(k)}
           onClick={() => onUse(k)}
         />
       ))}
@@ -103,7 +119,7 @@ export function BrandKitPicker({
           onClick={onEdit}
         >
           <Pencil />
-          {active.id === starter.id ? 'Make it yours' : `Edit ${active.name}`}
+          {isExample(active) ? 'Make it yours' : `Edit ${active.name}`}
         </Button>
         <Button
           variant="outline"
@@ -117,8 +133,8 @@ export function BrandKitPicker({
       </div>
       {!signedIn ? (
         <p className="text-[11px] leading-snug text-muted-foreground">
-          The example kit shows what a brand kit holds: logo, colors, fonts,
-          starting text and saved people.{' '}
+          The three example kits (Paper, Midnight and Arcade) show what a brand
+          kit holds: logo, colors, fonts, starting text and saved people.{' '}
           <button
             type="button"
             onClick={onSignIn}

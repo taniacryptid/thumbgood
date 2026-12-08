@@ -1,5 +1,5 @@
 /**
- * The brand kits: the starter kit, the signed-in user's saved kits, and the
+ * The brand kits: the example kits, the signed-in user's saved kits, and the
  * one in use. Switching kits loads its fonts and logo, then applies it to
  * every renderer at once (applyBrand).
  */
@@ -7,9 +7,9 @@
 import * as React from 'react'
 import { toast } from 'sonner'
 import { APP } from '@/app.config'
-import { STARTER_KIT } from '@/brand.config'
+import { STARTER_KIT, exampleById } from '@/brand.config'
 import { prepareBrand } from '@/lib/brand/apply'
-import { STARTER_ID, parseBrandKit, type BrandKit } from '@/lib/brand/kit'
+import { isExample, parseBrandKit, type BrandKit } from '@/lib/brand/kit'
 import { applyBrand, getBrand } from '@/lib/template/brand'
 import { createKit, deleteKit, listKits, updateKit, uploadPending } from './api'
 
@@ -18,12 +18,14 @@ const KEY = `${APP.storagePrefix}:brand:v1`
 /** Kits that aren't saved yet (new, or edited while signed out). */
 export const DRAFT_ID = 'draft'
 
-export const isSaved = (kit: BrandKit) =>
-  kit.id !== STARTER_ID && kit.id !== DRAFT_ID
+export const isSaved = (kit: BrandKit) => !isExample(kit) && kit.id !== DRAFT_ID
 
 function remember(kit: BrandKit) {
   try {
+    // Examples are remembered by ID, so they pick up changes to their files.
     if (isSaved(kit)) localStorage.setItem(KEY, JSON.stringify(kit))
+    else if (isExample(kit))
+      localStorage.setItem(KEY, JSON.stringify({ id: kit.id }))
     else localStorage.removeItem(KEY)
   } catch {
     // Storage can be full or disabled; the kit just isn't remembered.
@@ -33,7 +35,11 @@ function remember(kit: BrandKit) {
 function recall(): BrandKit | null {
   try {
     const raw = localStorage.getItem(KEY)
-    return raw ? parseBrandKit(JSON.parse(raw), STARTER_KIT) : null
+    if (!raw) return null
+    const v: unknown = JSON.parse(raw)
+    const id =
+      v && typeof v === 'object' && 'id' in v ? String(v.id) : undefined
+    return (id ? exampleById(id) : undefined) ?? parseBrandKit(v, STARTER_KIT)
   } catch {
     return null
   }

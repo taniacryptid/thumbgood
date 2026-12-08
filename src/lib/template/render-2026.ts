@@ -82,7 +82,7 @@ export function ringColorOf(s: DesignState): string {
   )
   return bright.length
     ? bright.reduce((a, b) => (chroma(b) > chroma(a) ? b : a))
-    : PALETTE.turquoise
+    : PALETTE.red
 }
 
 /** Tiles: the gradient's colors that show up against dark artwork. */

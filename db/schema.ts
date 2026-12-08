@@ -56,3 +56,17 @@ export const templates = pgTable(
   },
   (t) => [index('templates_owner_idx').on(t.ownerId)],
 )
+
+/**
+ * Admin edits to the built-in example kits, which everyone sees. `id` is an
+ * EXAMPLE_IDS entry and `data` a BrandKit that replaces the one in
+ * brand.config.ts; with no row, the example is the built-in one.
+ */
+export const exampleKits = pgTable('example_kits', {
+  id: text().primaryKey(),
+  data: jsonb().notNull(),
+  updatedBy: text('updated_by').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+})

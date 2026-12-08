@@ -18,6 +18,7 @@ export const fail = (status: number, error: string) => json({ error }, status)
 export async function withUser(
   request: Request,
   fn: (userId: string) => Promise<Response>,
+  opts: { admin?: boolean } = {},
 ): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     try {
@@ -28,6 +29,8 @@ export async function withUser(
   }
   const user = await getUser()
   if (!user) return fail(401, 'Sign in to do that.')
+  if (opts.admin && !isAdmin(user))
+    return fail(403, 'Only admins can do that.')
   try {
     return await fn(user.id)
   } catch (err) {
@@ -35,6 +38,16 @@ export async function withUser(
     return fail(500, 'Something went wrong on our side. Try again.')
   }
 }
+
+/** Admins (the `admin` Identity role) manage the example kits. */
+export const isAdmin = (user: { roles?: string[] } | null) =>
+  !!user?.roles?.includes('admin')
+
+/** Same as withUser, for admins only (403 for everyone else). */
+export const withAdmin = (
+  request: Request,
+  fn: (userId: string) => Promise<Response>,
+) => withUser(request, fn, { admin: true })
 
 /** The request's JSON body, or null when it's missing, invalid or too large. */
 export async function readJson(
@@ -53,6 +66,9 @@ export async function readJson(
 
 /** Where a user's uploads live, as URLs the app can draw. */
 export const assetPrefix = (userId: string) => `/api/assets/${userId}/`
+
+/** Uploads the example kits use, readable by everyone. */
+export const SHARED_PREFIX = '/api/assets/shared/'
 
 /** Row IDs are UUIDs; anything else can't be one of the user's rows. */
 export const isId = (v: string) =>

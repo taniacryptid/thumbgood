@@ -1,4 +1,4 @@
-import { Check, Pencil, Plus } from 'lucide-react'
+import { Check, Pencil, Plus, Shield } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { isExample, kitColors, type BrandKit } from '@/lib/brand/kit'
@@ -83,6 +83,7 @@ export function BrandKitPicker({
   signedIn,
   onUse,
   onEdit,
+  onEditExample,
   onNew,
   onSignIn,
 }: {
@@ -92,6 +93,8 @@ export function BrandKitPicker({
   signedIn: boolean
   onUse: (kit: BrandKit) => void
   onEdit: () => void
+  /** Admins only: edit the example kit in use, for everyone. */
+  onEditExample?: () => void
   onNew: () => void
   onSignIn: () => void
 }) {
@@ -130,6 +133,18 @@ export function BrandKitPicker({
           <Plus />
           New brand kit
         </Button>
+        {onEditExample && isExample(active) ? (
+          <Button
+            variant="outline"
+            size="xs"
+            className="rounded-full"
+            onClick={onEditExample}
+            title="Admin: change this example kit for everyone"
+          >
+            <Shield />
+            Edit example for everyone
+          </Button>
+        ) : null}
       </div>
       {!signedIn ? (
         <p className="text-[11px] leading-snug text-muted-foreground">

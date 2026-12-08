@@ -7,11 +7,20 @@
 import * as React from 'react'
 import { toast } from 'sonner'
 import { APP } from '@/app.config'
-import { STARTER_KIT, exampleById } from '@/brand.config'
+import { EXAMPLE_KITS, STARTER_KIT, exampleById } from '@/brand.config'
 import { prepareBrand } from '@/lib/brand/apply'
 import { isExample, parseBrandKit, type BrandKit } from '@/lib/brand/kit'
 import { applyBrand, getBrand } from '@/lib/template/brand'
-import { createKit, deleteKit, listKits, updateKit, uploadPending } from './api'
+import {
+  createKit,
+  deleteKit,
+  listExamples,
+  listKits,
+  resetExample,
+  saveExample,
+  updateKit,
+  uploadPending,
+} from './api'
 
 const KEY = `${APP.storagePrefix}:brand:v1`
 
@@ -55,6 +64,12 @@ export function useBrandKits(
   onSwitch: (from: BrandKit, to: BrandKit) => void,
 ) {
   const [kits, setKits] = React.useState<BrandKit[]>([])
+  // The example kits: built in, with any an admin has edited swapped in.
+  const [edited, setEdited] = React.useState<Record<string, BrandKit>>({})
+  const examples = React.useMemo(
+    () => EXAMPLE_KITS.map((k) => edited[k.id] ?? k),
+    [edited],
+  )
   const [active, setActive] = React.useState<BrandKit>(STARTER_KIT)
   const [saving, setSaving] = React.useState(false)
   const onSwitchRef = React.useRef(onSwitch)
@@ -84,6 +99,28 @@ export function useBrandKits(
   React.useEffect(() => {
     const kit = recall()
     if (kit) void switchTo(kit, false)
+  }, [switchTo])
+
+  // Admins' edits to the example kits, for everyone. If one is in use, it
+  // switches to the edited version.
+  React.useEffect(() => {
+    let cancelled = false
+    listExamples()
+      .then((list) => {
+        if (cancelled) return
+        const next: Record<string, BrandKit> = {}
+        for (const raw of list) {
+          const builtIn = exampleById(raw.id)
+          if (builtIn) next[raw.id] = parseBrandKit(raw, builtIn)
+        }
+        setEdited(next)
+        const fresh = next[getBrand().id]
+        if (fresh) void switchTo(fresh, false)
+      })
+      .catch(() => undefined) // The built-in examples still work.
+    return () => {
+      cancelled = true
+    }
   }, [switchTo])
 
   // Signed in: fetch the saved kits. Signed out: back to the starter.
@@ -134,6 +171,35 @@ export function useBrandKits(
     }
   }
 
+  /** Admins only: saves an example kit for everyone and keeps using it. */
+  const publishExample = async (kit: BrandKit) => {
+    setSaving(true)
+    try {
+      const uploaded = await uploadPending(kit)
+      const saved = parseBrandKit(
+        await saveExample(uploaded),
+        exampleById(kit.id) ?? STARTER_KIT,
+      )
+      setEdited((e) => ({ ...e, [saved.id]: saved }))
+      await switchTo(saved)
+      return saved
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  /** Admins only: puts an example kit back to the built-in one. */
+  const resetExampleKit = async (id: string) => {
+    await resetExample(id)
+    setEdited((e) => {
+      const rest = { ...e }
+      delete rest[id]
+      return rest
+    })
+    const builtIn = exampleById(id)
+    if (builtIn && getBrand().id === id) await switchTo(builtIn)
+  }
+
   const remove = async (id: string) => {
     await deleteKit(id)
     setKits((list) => list.filter((k) => k.id !== id))
@@ -143,10 +209,15 @@ export function useBrandKits(
   return {
     // Saved kits belong to the account, so signed out there are none.
     kits: signedIn ? kits : [],
+    examples,
+    /** Example kits an admin has changed from the built-in ones. */
+    isEdited: (id: string) => id in edited,
     active,
     use: switchTo,
     save,
     remove,
+    publishExample,
+    resetExample: resetExampleKit,
     saving,
   }
 }

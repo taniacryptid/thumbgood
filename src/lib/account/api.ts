@@ -120,3 +120,17 @@ export async function uploadPending(kit: BrandKit): Promise<BrandKit> {
   ])
   return { ...kit, logo: { mark, full, wordmark }, people }
 }
+
+/** The example kits admins have edited (anyone can read them). */
+export const listExamples = () =>
+  call<{ kits: BrandKit[] }>('GET', '/api/examples').then((r) => r.kits)
+
+/** Admins only: saves an example kit for everyone. */
+export const saveExample = (kit: BrandKit) =>
+  call<{ kit: BrandKit }>('PUT', `/api/examples/${kit.id}`, { kit }).then(
+    (r) => r.kit,
+  )
+
+/** Admins only: puts an example kit back to the built-in one. */
+export const resetExample = (id: string) =>
+  call<unknown>('DELETE', `/api/examples/${id}`)

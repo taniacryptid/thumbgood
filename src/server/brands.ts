@@ -6,22 +6,25 @@ import { STARTER_KIT } from '@/brand.config'
 import { assetUrls, parseBrandKit, type BrandKit } from '@/lib/brand/kit'
 import { db } from '../../db'
 import { brandKits } from '../../db/schema'
-import { assetPrefix } from './api'
+import { SHARED_PREFIX, assetPrefix } from './api'
 
 export const MAX_KITS = 20
 
 export const assets = () => getStore({ name: 'assets', consistency: 'strong' })
 
 /**
- * A kit as saved: validated, and only pointing at this user's uploads or
- * the site's own files (uploads go to /api/assets first, never inline).
+ * A kit as saved: validated, and only pointing at this user's uploads, the
+ * example kits' shared uploads or the site's own files (uploads go to
+ * /api/assets first, never inline).
  */
 export function cleanKit(raw: unknown, userId: string, id: string) {
   const kit = parseBrandKit(raw, STARTER_KIT)
   const mine = assetPrefix(userId)
   const ok = assetUrls(kit).every(
     (u) =>
-      u.startsWith(mine) || (!u.startsWith('/api/') && !u.startsWith('data:')),
+      u.startsWith(mine) ||
+      u.startsWith(SHARED_PREFIX) ||
+      (!u.startsWith('/api/') && !u.startsWith('data:')),
   )
   return ok ? { ...kit, id } : null
 }
